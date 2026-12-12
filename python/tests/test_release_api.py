@@ -13,7 +13,8 @@ def data():
     return d
 
 
-@pytest.mark.parametrize("method", ["ri", "ri_beta", "ri_t_native", "rijack", "randjack", "ri_t_jk", "full"])
+@pytest.mark.parametrize("method", ["", "unsupported", "unknown", "full", "native_typo",
+                                  "jackknife_typo", ["native", "unsupported"]])
 def test_unsupported_inference_rejected(method):
     with pytest.raises(ValueError, match="inference"):
         fastcsdidpy.fit(data(), "y", "t", gvar="g", cluster="c", method="none", inference=method)

@@ -3,7 +3,7 @@ clear all
 set more off
 adopath ++ ".."
 import delimited using "frozen/fixture.csv", clear
-foreach opt in rijack assignments(B) strata(cluster) {
+foreach opt in unsupported unknown(1) unavailable {
     capture fastcsdid y, time(time) gvar(g) cluster(cluster) `opt'
     assert _rc == 198
 }
