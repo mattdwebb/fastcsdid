@@ -1,6 +1,6 @@
 test_that("the API accepts only supported inference methods and arguments", {
   d <- fastrcsdid_example
-  for (method in c("ri", "both", "rijack", "randjack")) {
+  for (method in c("unsupported", "unknown", "full", "native_typo")) {
     expect_error(fast_csdid(d, "y", "time", "cohort", "region",
                           inference = method), "arg")
   }
