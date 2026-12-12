@@ -14,7 +14,8 @@ def _jackknife(d, method, control, window, full, null, support="changing"):
     for h in ids:
         changed = None
         try:
-            deleted = _point(d.loc[d.c != h], method, control, window, allow_partial=support == "changing")
+            deleted = _point(d.loc[d.c != h], method, control, window,
+                             allow_partial=support == "changing", influence=False, aggregates=False)
             retained = deleted["group_time"].loc[np.isfinite(deleted["group_time"].estimate), columns]
             changed = not np.array_equal(retained.to_numpy(), full["group_time"][columns].to_numpy())
             if support == "fixed" and changed:
