@@ -1,5 +1,9 @@
 # Fast CSDID
 
+For repeated coefficient calculations, see [prepared estimation](PREPARED_ESTIMATION.md).
+These development interfaces preserve the usual native-inference results and
+are not included in the immutable `v1.0.1` tag.
+
 **Estimate policy effects when different states adopt in different years.**
 
 Suppose several states introduce merit scholarships in different years. You

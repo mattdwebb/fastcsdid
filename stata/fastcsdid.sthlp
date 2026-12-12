@@ -10,7 +10,7 @@
 [{cmd:covariates(}{it:varlist}{cmd:)} {cmd:weights(}{it:weightvar}{cmd:)}
 {cmd:method(}{it:method}{cmd:)} {cmd:control(}{it:group}{cmd:)}
 {cmd:eventwindow(}{it:min max}{cmd:)} {cmd:jackknife}
-{cmd:jksupport(}{it:policy}{cmd:)}]
+{cmd:jksupport(}{it:policy}{cmd:)} {cmd:pointonly}]
 
 {title:Description}
 {pstd}
@@ -35,6 +35,14 @@ standard errors and Student t(G-1) p-values.
 to disappear if the remaining aggregate is identified.
 {cmd:jksupport(fixed)} additionally requires unchanged group-time support.
 An undefined deletion causes an error; failed deletions are not dropped.
+
+{pstd}
+{cmd:pointonly} explicitly requests only the group-time coefficients and simple
+aggregate. It skips analytical influence functions, covariance, and the other
+aggregations. Nuisance models, overlap decisions, and weights are still
+recomputed. {cmd:e(V)} is absent and {cmd:e(native_se)} and {cmd:e(native_p)}
+are missing. It may be combined with {cmd:jackknife} for exact deletion inference.
+The usual command without this option retains all native results.
 
 {title:Stored results}
 {pstd}

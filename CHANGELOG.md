@@ -1,5 +1,20 @@
 # Changelog
 
+## Unreleased
+
+- Add explicit coefficient-only evaluations in R, Python and Stata. These skip
+  analytical influence functions, covariance, and unrequested aggregations while
+  retaining the existing nuisance models, overlap rules, and cell diagnostics.
+  Ordinary estimation calls retain their full native results.
+- Python can prepare an owned, validated sample for repeated assignments and
+  exact cluster deletions. Python and Mata deletion batches retain every cluster,
+  its surviving group-time cells, support changes, and failures. Nonlinear
+  deletion models are fully refit; a failed full-sample aggregate is not repaired
+  by dropping cells.
+- Use coefficient-only kernels inside Python and Stata jackknife refits.
+  All required deletions and the existing mean-centered variance are retained.
+- These additions are not part of the immutable `v1.0.1` tag.
+
 ## 1.0.1 — released 2026-11-20
 
 - Correct the pre-period outcome-regression contribution to repeated-cross-section

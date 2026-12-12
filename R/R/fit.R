@@ -30,6 +30,54 @@ fit_csdid_moments <- function(moments,
                               ps_fit = c("warm_start", "standard"),
                               jackknife_method = c("linearized", "refit", "both"),
                               jackknife_support = c("changing", "fixed")) {
+  result <- .fit_csdid_moments_core(
+    moments, control_group, aggregation, inference, est_method, ps_fit,
+    jackknife_method, jackknife_support
+  )
+  result$call <- match.call()
+  result
+}
+
+#' Coefficient-only evaluation of prepared CSDID moments
+#'
+#' Reuses the same estimation and support rules as [fit_csdid_moments()] but
+#' deliberately omits analytical influence functions and covariance matrices.
+#' Nuisance models are estimated again for the supplied assignment, including
+#' fully converged nonlinear propensity models. This is intended for repeated
+#' coefficient evaluations; use [fit_csdid_moments()] for native inference.
+#'
+#' @inheritParams fit_csdid_moments
+#' @return A `fastcsdid` object with `influence` and `vcov` equal to `NULL`.
+#' @export
+fit_csdid_moments_point <- function(moments,
+                                    control_group = c("never", "not_yet"),
+                                    aggregation = "simple",
+                                    inference = c("none", "jackknife"),
+                                    est_method = c("none", "reg", "ipw", "dr"),
+                                    ps_fit = c("warm_start", "standard"),
+                                    jackknife_method = "refit",
+                                    jackknife_support = c("changing", "fixed")) {
+  inference <- match.arg(inference)
+  if (!identical(jackknife_method, "refit")) {
+    stop("coefficient-only inference requires exact refit deletions", call. = FALSE)
+  }
+  result <- .fit_csdid_moments_core(
+    moments, control_group, aggregation, inference, est_method, ps_fit,
+    jackknife_method, jackknife_support, point_only = TRUE
+  )
+  result$call <- match.call()
+  result
+}
+
+.fit_csdid_moments_core <- function(moments,
+                                    control_group = c("never", "not_yet"),
+                                    aggregation = c("simple", "group", "calendar", "dynamic"),
+                                    inference = c("jackknife", "none"),
+                                    est_method = c("none", "reg", "ipw", "dr"),
+                                    ps_fit = c("warm_start", "standard"),
+                                    jackknife_method = c("linearized", "refit", "both"),
+                                    jackknife_support = c("changing", "fixed"),
+                                    point_only = FALSE) {
   if (!inherits(moments, "fastrcsdid_moments")) {
     stop("moments must be returned by collapse_rcs().", call. = FALSE)
   }
@@ -128,12 +176,15 @@ fit_csdid_moments <- function(moments,
     )
   }
   aggregate <- aggregate_att(evaluation$att, att_map, evaluation$group_size, aggregation)
-  influence <- .build_influence_system(
-    moments, att_map, evaluation, aggregate, est_method, control_group
-  )
-  analytical_vcov <- influence$covariance
-  analytical_vcov$analytical_metadata <- analytical_vcov$metadata
-  influence$covariance <- NULL
+  influence <- analytical_vcov <- NULL
+  if (!point_only) {
+    influence <- .build_influence_system(
+      moments, att_map, evaluation, aggregate, est_method, control_group
+    )
+    analytical_vcov <- influence$covariance
+    analytical_vcov$analytical_metadata <- analytical_vcov$metadata
+    influence$covariance <- NULL
+  }
 
   jackknife <- NULL
   if (inference == "jackknife") {
@@ -235,7 +286,7 @@ fit_csdid_moments <- function(moments,
     )
   )
   class(result) <- "fastcsdid"
-  if (!is.null(jackknife)) {
+  if (!is.null(jackknife) && !point_only) {
     result$diagnostics$jackknife_influence <- jackknife_influence_summary(result)
   }
   result
@@ -386,7 +437,7 @@ summary.fastcsdid <- function(object, ...) {
     regression = object$regression,
     influence = object$influence[c("cluster_att", "cluster_aggregate", "metadata")],
     vcov = object$vcov,
-    inference_comparison = inference_comparison(object),
+    inference_comparison = if (is.null(object$vcov)) NULL else inference_comparison(object),
     jackknife = object$jackknife
   )
 }
